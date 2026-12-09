@@ -4,5 +4,5 @@
 hugo = "0.171.2"
 node = "26.14.0"      # for the Pagefind search index (make search)
 python = "3.15.2"     # for the checks in scripts/
-go = "1.27.4"         # to install fleetlint (make tools)
+go = "1.27.5"         # to install fleetlint (make tools)
 gitleaks = "8.30.1"
