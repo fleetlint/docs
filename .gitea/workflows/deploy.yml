@@ -8,13 +8,11 @@ name: deploy
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
   schedule:
     - cron: "17 4 * * *"   # nightly: refreshes the demo report
   workflow_dispatch:
 
-# Cancel superseded PR builds; don't cancel main (avoid half-deploys)
+# Don't cancel main (avoid half-deploys)
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -29,20 +27,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0          # gitleaks scans the history
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         # installs the versions in mise.toml: hugo, node, python, go, gitleaks
-        with:
-          # pull requests restore main's cache but don't save their own copy
-          cache_save: ${{ github.ref == 'refs/heads/main' }}
       - name: fleetlint at the version the pages come from (FLEETLINT_VERSION in the Makefile)
         run: |
           make tools
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - name: Check, then build the site
-        # nothing is deployed unless `make check` passes; it ends with the production build in public/
-        run: make check
+      - name: Build the site
+        # `make check` ran on GitHub: main only takes pull requests with a green check
+        run: make build
       - name: Fleet report over the fleetlint repositories (the demo)
         run: make demo
       - name: Search index
@@ -59,7 +53,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     uses: self:johnny/build/.gitea/workflows/deploy-static-page.yaml@v11
     with:
       artifact-name: site
