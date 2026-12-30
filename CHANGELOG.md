@@ -14,6 +14,7 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ### Changed
 
+- `init`, subprojects and nested configuration are described as the coming fleetlint release does them: decisions written as keys, safe to run again, subprojects two levels down, and the facts a nested file may set.
 - A review of every page against fleetlint 0.10.2 and catalog 0.7.0, for fleetlint 0.11 (catalog 0.8):
   - Examples that did not load are fixed; tier inference, forge detection, OCI and git pins, and `exceptions: false` (which now also forbids disabling) are described as the code does them.
   - Getting started keeps to the happy path: exit codes, tiers and forge tokens as tables.

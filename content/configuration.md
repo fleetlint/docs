@@ -93,7 +93,7 @@ extends: [fleetlint:recommended]
 
 ## facts
 
-fleetlint detects these on every run; `fleetlint facts` prints them with where each came from. `init` writes the detected artifacts (and, under [`scopes`](#scopes), the stacks), so the file says what is checked; set the others only when detection is wrong or when you are stating an intention.
+fleetlint detects these on every run; `fleetlint facts` prints them with where each came from. `init` writes the tier, the visibility and the container when known, the detected artifacts and, under [`scopes`](#scopes), the subprojects and stacks, so the file says what is checked. The forge is not written; set it only when detection is wrong.
 
 | Fact | Values | Detected from |
 |---|---|---|
@@ -127,9 +127,9 @@ The owner is detected but not set here: the file that names it is the place to c
 
 ## scopes
 
-Parts of the repository that are checked as projects of their own, each with its own stacks. Workspace members (go.work, pnpm, package.json workspaces, Cargo, melos, Gradle) and top-level directories with their own manifest are found without configuration. Listing other paths under `scopes:` replaces that list; `scopes: []` turns it off.
+Parts of the repository that are checked as projects of their own, each with its own stacks. Workspace members (go.work, pnpm, package.json workspaces, Cargo, melos, Gradle) and, without a workspace file, directories up to two levels down with their own manifest (`web/`, `services/billing/`) are found without configuration. Listing other paths under `scopes:` replaces that list; `scopes: []` turns it off.
 
-Each entry may pin what detection finds in its directory; nothing inherits it, so a member states its own stack. `init` writes the root and every member with the stacks it detected, so the file says which stack rules apply where; `check` notes a stack detection finds beyond a directory's list, so a stack added later is listed or left out knowingly:
+Each entry may pin what detection finds in its directory; nothing inherits it, so a member states its own stack. `init` writes the root and every member with the stacks it detected, so the file says which stack rules apply where; `check` notes a stack or a subproject detection finds beyond the lists, so one added later is listed or left out knowingly:
 
 | Key | Values | Detected from |
 |---|---|---|
@@ -174,7 +174,9 @@ exceptions:
     reason: "generated client, tested through the service that uses it"
 ```
 
-It applies to that scope only and may override facts, adjust rules (disable with a reason, change severity, set params, add accepts) and add exceptions. It cannot extend catalogs or define rules; those belong in the root file, so there is one place where policy is resolved. Nested exceptions are reported alongside the root's and appear in the fleet policy notes.
+The directory has to be a scope, listed or detected; `check` notes a nested file it does not read. `fleetlint init` in the directory writes the file with the subproject's tier and stacks.
+
+It applies to that scope only and may set `facts` (`tier`, `stacks` and `taskrunner`; the others hold for the whole repository and are refused here), adjust rules (disable with a reason, change severity, set params, add accepts) and add exceptions. It cannot extend catalogs or define rules; those belong in the root file, so there is one place where policy is resolved. Nested exceptions are reported alongside the root's and appear in the fleet policy notes.
 
 ## overrides
 
