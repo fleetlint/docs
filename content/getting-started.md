@@ -14,7 +14,7 @@ The quickest way on Linux and macOS is the install script. It needs only `curl`,
 curl --proto '=https' --tlsv1.2 -fsSL https://fleetlint.org/install.sh | sh
 ```
 
-It installs the latest release into `~/.local/bin` and says so when that directory is not on `PATH`. A version and a directory can be given: `curl ... | sh -s -- v0.11.1 ~/bin`. The script is served from this site and is the one of the release these pages describe; to read it first, `curl -fsSL https://fleetlint.org/install.sh | less`.
+It installs the latest release into `~/.local/bin` and says so when that directory is not on `PATH`. A version and a directory can be given: `curl ... | sh -s -- v0.12.0 ~/bin`. The script is served from this site and is the one of the release these pages describe; to read it first, `curl -fsSL https://fleetlint.org/install.sh | less`.
 
 With a package manager:
 
@@ -114,7 +114,7 @@ fleetlint fix --apply --pr  # the same as a pull request against the default bra
 
 `--apply` refuses a working tree with uncommitted changes to tracked files (exit 2), so the fixes never mix with work in progress: commit or stash first, or pass `--allow-dirty`. Untracked files, such as the `.fleetlint.yaml` `init` just wrote, do not count. `--apply --pr` leaves the working tree alone; see [pull requests and forges](#pull-requests-and-forges).
 
-The task runner file it writes has working commands for Go, Node, Python, Rust, Swift, Elixir, Terraform, Helm and Ansible, with the tools at fixed versions; for other stacks each target has a TODO to fill in. A Node project without a Makefile, justfile or Taskfile keeps its npm scripts: `fix` adds the missing ones and leaves yours alone. A `note:` in the output names what is left to do by hand, such as updating the lockfile after package.json gained a dependency.
+The task runner file it writes has working commands for every stack, with the tools at fixed versions. A TODO is left where the command depends on your project: an Xcode project, a C/C++ build without CMake, a Gradle build without a wrapper inside another repository, or its coverage. In a monorepo each target runs the commands of every subproject; a workspace whose root builds its members (Cargo, Maven modules, Gradle includes, a Mix umbrella, CMake `add_subdirectory`) runs them once. A Node project without a Makefile, justfile or Taskfile keeps its npm scripts: `fix` adds the missing ones and leaves yours alone. A `note:` in the output names what is left to do by hand, such as updating the lockfile after package.json gained a dependency.
 
 `fix` creates missing files from templates (editor settings, hook configuration, a task runner file, a check workflow, linter, formatter and type-checker configuration), untracks files that should not be in git, and adds values to existing manifests. It never overwrites a file and never changes a key that is already set. What it writes belongs to your repository: edit it freely; the rules check what the files achieve, not that they match a template.
 
