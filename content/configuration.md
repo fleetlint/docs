@@ -127,7 +127,7 @@ The owner is detected but not set here: the file that names it is the place to c
 
 ## scopes
 
-Parts of the repository that are checked as projects of their own, each with its own stacks. Workspace members (go.work, pnpm, package.json workspaces, Cargo, melos, Gradle) and, without a workspace file, directories up to two levels down with their own manifest (`web/`, `services/billing/`) are found without configuration. Listing other paths under `scopes:` replaces that list; `scopes: []` turns it off.
+Parts of the repository that are checked as projects of their own, each with its own stacks. Workspace members (go.work, pnpm, package.json workspaces, Cargo, melos, Gradle) and, without a workspace file, directories up to two levels down with their own manifest (`web/`, `services/billing/`) are found without configuration. Listing other paths under `scopes:` replaces that list. A directory with a [file of its own](#nested-configuration) is always added. `scopes: []` turns all of them off.
 
 Each entry may pin what detection finds in its directory; nothing inherits it, so a member states its own stack. `init` writes the root and every member with the stacks it detected, so the file says which stack rules apply where; `check` notes a stack or a subproject detection finds beyond the lists, so one added later is listed or left out knowingly:
 
@@ -161,7 +161,7 @@ Before 0.3, `facts.stacks` and `facts.taskrunner` applied to every scope and a s
 
 ### Nested configuration
 
-A workspace member may carry its own `.fleetlint.yaml`:
+A subproject may carry its own `.fleetlint.yaml`:
 
 ```yaml
 version: 1
@@ -174,9 +174,15 @@ exceptions:
     reason: "generated client, tested through the service that uses it"
 ```
 
-The directory has to be a scope, listed or detected; `check` notes a nested file it does not read. `fleetlint init` in the directory writes the file with the subproject's tier and stacks.
+The file makes its directory a scope, listed, detected or neither, so a team adds one file without editing the root's. Test, example, build and hidden directories are the exception: they are scopes only when listed. `check` notes a nested file it does not read. `fleetlint init` in the directory writes the file with the subproject's tier and stacks, leaving out what the root file sets for it.
+
+A setting has one place. The tier, the stacks, the task runner or the override of one rule set both here and in the directory's entry under `scopes:` is a configuration error; exceptions add up. The repository-wide `facts.tier` is a default, not a conflict.
 
 It applies to that scope only and may set `facts` (`tier`, `stacks` and `taskrunner`; the others hold for the whole repository and are refused here), adjust rules (disable with a reason, change severity, set params, add accepts) and add exceptions. It cannot extend catalogs or define rules; those belong in the root file, so there is one place where policy is resolved. Nested exceptions are reported alongside the root's and appear in the fleet policy notes.
+
+### Running in a subdirectory
+
+fleetlint finds the root of the repository from any directory in it and uses the configuration there. In a subproject, `check`, `facts` and `fix` are about that subproject only, with the same results a run at the root has for it. In any other directory they are about the whole repository. `baseline` always covers the whole repository; `init --pr` and `fix --pr` are run at the root.
 
 ## overrides
 
