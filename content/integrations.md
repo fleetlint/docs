@@ -64,7 +64,7 @@ Pull request runs and other branches only check, so one workflow serves both. Th
 |---|---|---|
 | `version` | the release the action version was cut with (v0.2.0: `v0.11.0`) | the fleetlint release to install, such as `v0.11.1`, or `latest`; `pr` needs v0.9.0 or newer |
 | `fail-on` | `error` | the lowest severity that fails the step: `error`, `warning`, `info` or `never` |
-| `path` | `.` | the repository root to check, relative to the workspace |
+| `path` | `.` | the directory to check, relative to the workspace; a subproject's directory checks that subproject only, with the configuration at the repository's root |
 | `annotations` | `auto` | annotate every finding on the run and, on pull requests, on the changed files: `true`, `false`, or `auto` (on GitHub only) |
 | `summary` | `true` | write the report into the job summary |
 | `sarif-file` | none | also write SARIF to this path, for `github/codeql-action/upload-sarif` |
@@ -98,7 +98,7 @@ include:
 | `version` | the release the component version was cut with (0.2.0: `v0.11.0`) | the fleetlint release to install, as `vX.Y.Z`; `pr` needs v0.9.0 or newer |
 | `fail-on` | `error` | the lowest severity that fails the job: `error`, `warning`, `info` or `never`; a project being onboarded is not gated |
 | `pr` | `false` | on pipelines of the default branch, open or update the onboarding or fixes merge request |
-| `path` | `.` | the directory to check, relative to the project |
+| `path` | `.` | the directory to check, relative to the project; a subproject's directory checks that subproject only |
 | `verify` | `cosign` | `cosign` requires the signature of the release's checksums; `checksum` checks the checksum only |
 | `stage` | `test` | the stage the job runs in |
 | `job-name` | `fleetlint` | the name of the job |
