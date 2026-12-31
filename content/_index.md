@@ -31,6 +31,7 @@ The script puts `fleetlint` into `~/.local/bin` after checking the release's che
 | try it on a repository | [Getting started](getting-started.md) |
 | know what it checks and why | [The baseline](baseline.md), [stack profiles](stacks.md), [slop catalog](slop.md) |
 | look up a rule | [Rule catalog](rule-catalog.md), [rule reference](rules/_index.md), [capability matrix](rules/capabilities.md) |
+| start from a configuration that fits | [Recipes](recipes.md) |
 | configure a repository | [Configuration](configuration.md) |
 | roll it out across a company | [Organisations](organisations.md), [fleet mode](fleet.md) |
 | write rules | [Writing rules](writing-rules.md), [CEL reference](cel-reference.md) |

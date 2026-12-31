@@ -46,6 +46,18 @@ The image runs as uid 65532, so `fix --apply` needs `--user` to write into a che
 
 `fleetlint version` prints the version of the tool and of the catalog built into it; `fleetlint catalog version` shows the catalog version the current repository runs with.
 
+## Three ways to start
+
+| You have | Do this | You get |
+|---|---|---|
+| a new repository | `fleetlint init --tier 2`, commit, `fleetlint fix --apply` | hooks, a task runner file with working commands, linter configuration and a check workflow from the first day |
+| an existing repository | the same, then `fleetlint baseline` | today's findings recorded; only new ones fail. [Step by step](recipes.md#an-existing-codebase) |
+| no wish for a full setup | `fleetlint init --preset minimal` | 8 rules: no secrets, no accidental files, no conflict markers. [More](recipes.md#only-the-essentials) |
+
+The first run on an existing repository can list dozens of findings. That is the distance to the baseline, not a list for today: errors first, the rest over time. [Recipes](recipes.md) has complete configurations for a monorepo, a library, a documentation repository and a company.
+
+The sections below explain each command.
+
 ## Check a repository
 
 ```sh
@@ -102,6 +114,8 @@ fleetlint fix --apply --pr  # the same as a pull request against the default bra
 
 `--apply` refuses a working tree with uncommitted changes to tracked files (exit 2), so the fixes never mix with work in progress: commit or stash first, or pass `--allow-dirty`. Untracked files, such as the `.fleetlint.yaml` `init` just wrote, do not count. `--apply --pr` leaves the working tree alone; see [pull requests and forges](#pull-requests-and-forges).
 
+The task runner file it writes has working commands for Go, Node, Python, Rust, Swift, Elixir, Terraform, Helm and Ansible, with the tools at fixed versions; for other stacks each target has a TODO to fill in. A Node project without a Makefile, justfile or Taskfile keeps its npm scripts: `fix` adds the missing ones and leaves yours alone. A `note:` in the output names what is left to do by hand, such as updating the lockfile after package.json gained a dependency.
+
 `fix` creates missing files from templates (editor settings, hook configuration, a task runner file, a check workflow, linter, formatter and type-checker configuration), untracks files that should not be in git, and adds values to existing manifests. It never overwrites a file and never changes a key that is already set. What it writes belongs to your repository: edit it freely; the rules check what the files achieve, not that they match a template.
 
 The rest needs a person or a coding agent:
@@ -116,7 +130,7 @@ fleetlint check --format agent   # an ordered task list with a precise instructi
 fleetlint baseline
 ```
 
-records today's findings so that only new ones fail from now on. See [configuration](configuration.md#baseline).
+records today's findings so that only new ones fail from now on. Running it again removes what has been fixed and adds nothing. The whole path is in [recipes](recipes.md#an-existing-codebase), the file in [configuration](configuration.md#baseline).
 
 ## Keep it running
 

@@ -1,7 +1,7 @@
 ---
 title: "Stack profiles"
 weight: 30
-description: "The concrete tools and settings for Go, Python, Rust, Node, Kotlin, Flutter, Java, .NET, C/C++, Ruby, PHP and Hugo sites."
+description: "The concrete tools and settings for Go, Python, Rust, Node, Kotlin, Flutter, Java, .NET, C/C++, Ruby, PHP, Swift, Elixir, Terraform, Helm, Ansible and Hugo sites."
 ---
 
 # Stack profiles
@@ -218,6 +218,74 @@ Detected by `composer.json`.
 - **Slop guards:** PHPStan's `disallowedCalls` for `var_dump`/`dd`, `ergebnis/phpstan-rules` for TODO hygiene; `jscpd` for duplication (`phpcpd` is declared with `accept:`); Infection for mutation testing.
 - **API compatibility (libraries):** `roave/backward-compatibility-check` against the previous tag.
 - **Checked by:** the `php` column of the [capability matrix](rules/capabilities.md).
+
+## Swift
+
+Detected by `Package.swift`, or by an Xcode project (`*.xcodeproj`) in the directory it lies in.
+
+- **Toolchain:** `.swift-version` (read by `swiftly`), or the Swift or Xcode version in the check workflow. `swift-tools-version` is a minimum, not a pin. Commit `Package.resolved` when the package has remote dependencies, and build with `--force-resolved-versions`.
+- **Format:** `swift format` (part of the toolchain since Swift 6) or SwiftFormat; `swift format lint --strict` in `lint`.
+- **Lint:** SwiftLint with a committed `.swiftlint.yml`, run with `--strict`. `fleetlint fix --apply` writes the configuration.
+- **Types:** tools version 6 or newer without `swiftLanguageModes: [.v5]`, or `StrictConcurrency` turned on; in Xcode `SWIFT_VERSION = 6` or `SWIFT_STRICT_CONCURRENCY = complete`. Data races are then compile errors.
+- **Errors:** typed errors at module boundaries; no `try!`, no force unwrap outside tests; an empty `catch` needs a reason.
+- **Tests:** Swift Testing or XCTest; `swift test` in `check`.
+- **Coverage:** `swift test --enable-code-coverage`, exported as lcov with `llvm-cov export` for `diff-cover --fail-under`.
+- **Audit:** `trivy fs` or `osv-scanner` on `Package.resolved`; `gitleaks`. No maintained tool reports a package dependency that no target imports.
+- **Slop guards:** SwiftLint `todo` and `blanket_disable_command`; `jscpd` for duplication; Muter for mutation testing.
+- **Task runner:** for a package `fix --apply` writes working recipes. An Xcode project keeps the TODOs, because its `xcodebuild` commands name your scheme and destination.
+- **Checked by:** the `swift` column of the [capability matrix](rules/capabilities.md).
+
+## Elixir
+
+Detected by `mix.exs`. In an umbrella, the files of the umbrella count for its applications.
+
+- **Toolchain:** `.tool-versions` or mise with Elixir and Erlang/OTP; `elixir: "~> 1.20"` in `mix.exs` is a range, not a pin. Commit `mix.lock` and install with `mix deps.get --check-locked`.
+- **Format:** `mix format` with a committed `.formatter.exs`; `mix format --check-formatted` in `lint`.
+- **Lint:** Credo with a committed `.credo.exs`, run with `--strict`. `fleetlint fix --apply` writes both files.
+- **Types:** `mix compile --warnings-as-errors`: the compiler checks types since 1.18 and reports what it finds as warnings. Dialyzer (`mix dialyzer`) counts as well.
+- **Errors:** `{:ok, value}` and `{:error, reason}` for expected failures; let a process crash on the others, under a supervisor.
+- **Tests:** ExUnit with `async: true` where possible; `StreamData` for properties; `Mox` at boundaries.
+- **Coverage:** `mix test --cover` fails below 90 percent, or below the threshold in `test_coverage` in `mix.exs`; or ExCoveralls with `minimum_coverage`.
+- **Audit:** `mix hex.audit` or `mix deps.audit`; `mix deps.unlock --check-unused`; `gitleaks`. Sobelow for Phoenix applications.
+- **Slop guards:** Credo's `TagTODO` and `IoInspect`; `jscpd` for duplication; Muzak for mutation testing.
+- **Checked by:** the `elixir` column of the [capability matrix](rules/capabilities.md).
+
+## Terraform / OpenTofu
+
+Detected in any directory by `.terraform.lock.hcl` or `backend.tf`, and at the root also by `main.tf`, `versions.tf`, `terraform.tf`, `providers.tf`, their `.tofu` counterpart `main.tofu`, or a Terragrunt file. The modules of a configuration are therefore not projects of their own.
+
+- **Toolchain:** `.terraform-version` or `.opentofu-version`, `.tool-versions` or mise, or an exact `required_version`. A root module commits `.terraform.lock.hcl` and runs `terraform init -lockfile=readonly`; a reusable module needs no lock file.
+- **Format:** `terraform fmt -check -recursive`.
+- **Lint:** TFLint with a committed `.tflint.hcl`, which `fleetlint fix --apply` writes with the recommended preset. It also reports unused declarations and providers. Add the ruleset of your cloud provider.
+- **Types:** `terraform validate`, which needs no credentials after `terraform init -backend=false`.
+- **Tests:** `terraform test` with `mock_provider`, so that `check` reaches no cloud. It does not measure coverage.
+- **Security:** `trivy config` or Checkov over the configuration.
+- **OpenTofu:** `tofu` counts wherever `terraform` does. The recipes `fix --apply` writes call `terraform`; replace the name.
+- **Checked by:** the `terraform` column of the [capability matrix](rules/capabilities.md). Vulnerability and license scans, coverage and mutation testing do not apply; each rule page says why.
+
+## Helm
+
+Detected by `Chart.yaml`, in any directory up to two levels down.
+
+- **Toolchain:** `.tool-versions` or mise, or `HELM_VERSION` in the check workflow. Commit `Chart.lock` when the chart has dependencies, and install with `helm dependency build`, not `update`.
+- **Lint:** `helm lint --strict`, or chart-testing (`ct lint`).
+- **Types:** a `values.schema.json`; Helm checks the values against it on every lint, install and upgrade. A library chart needs none.
+- **Tests:** `helm template` renders the chart in `check`; helm-unittest for assertions on the result.
+- **Security:** `trivy config`, Checkov or KubeLinter over the chart. The images it deploys are scanned where they are built.
+- **Format:** none. Templates are YAML only once rendered, which is why the hooks `fix --apply` writes leave `templates/` out of their YAML check.
+- **Release:** a chart that is published is also checked as an [artifact](rules/capabilities.md#artifacts).
+- **Checked by:** the `helm` column of the [capability matrix](rules/capabilities.md).
+
+## Ansible
+
+Detected by `ansible.cfg`, `galaxy.yml`, `.config/ansible-lint.yml` or a role's `meta/main.yml` in any directory, and at the root also by a playbook (`site.yml`, `playbook.yml`), `.ansible-lint` or a `requirements.yml` with collections or roles.
+
+- **Toolchain:** ansible-core pinned with `==` in a requirements file or `pyproject.toml`, or by `ANSIBLE_CORE_VERSION` in the task runner file. Ansible has no lock file, so every collection and role in `requirements.yml` names an exact `version`.
+- **Format and lint:** ansible-lint with a committed `.ansible-lint`, which `fleetlint fix --apply` writes. It checks module arguments and formatting; `ansible-lint --fix` rewrites what it can.
+- **Tests:** Molecule for roles. The recipe runs it when there is a `molecule/` directory.
+- **Secrets:** Ansible Vault or a lookup into a secret store; `no_log: true` on tasks that handle them.
+- **Security:** `trivy config` or KICS over the playbooks.
+- **Checked by:** the `ansible` column of the [capability matrix](rules/capabilities.md). Type checking, coverage, unused dependencies and license scans do not apply. Python code next to the playbooks is checked as Python once it has a `pyproject.toml` or `requirements.txt`.
 
 ## Hugo / static sites
 

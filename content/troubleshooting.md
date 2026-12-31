@@ -47,6 +47,49 @@ fleetlint: .fleetlint.yaml: [2:10] unknown field "teir"
 
 fleetlint reads the file strictly, so a misspelt key is an error, not ignored. An editor with the YAML language server marks it while you type; see [editors](integrations.md#editors). [Configuration](configuration.md) lists every key.
 
+### A setting in two files
+
+```text
+fleetlint: web/.fleetlint.yaml: also set for this directory under scopes in .fleetlint.yaml: facts.tier. Keep each in one of the two files
+```
+
+The root file's `scopes:` entry for `web` and `web/.fleetlint.yaml` both set the tier (or the stacks, the task runner, the override of one rule). Remove one. Keep it in the folder's file when the folder's team decides, in the root file when the root's owners do.
+
+### `extends` in a folder's file
+
+```text
+fleetlint: web/.fleetlint.yaml: a subproject's file has version, facts, overrides and exceptions; the rest belongs in the root file: [2:1] unknown field "extends"
+```
+
+Every folder of a repository is checked against the catalogs of the root file. Move `extends`, `rules` and `catalog` there, and keep in the folder's file what differs for it. A folder that was checked on its own with `-C` or `path:` before fleetlint 0.12 is part of the repository now; `fleetlint -C web` still reports on it alone.
+
+### A fact that holds for the whole repository
+
+```text
+fleetlint: web/.fleetlint.yaml: facts.visibility holds for the whole repository: set it in the root .fleetlint.yaml
+fleetlint: .fleetlint.yaml: scopes web: facts.visibility holds for the whole repository: set it in the root .fleetlint.yaml
+```
+
+A folder has its own `tier`, `stacks` and `taskrunner`. `visibility`, `artifacts`, `forge` and `container` go under `facts:` at the top of the root file; before 0.12 they were ignored in a folder.
+
+### `init` finds something the file does not list
+
+```text
+fleetlint: .fleetlint.yaml already exists and does not list:
+  - scopes: web [node]
+Add what should be checked, or use --force to write the file anew (what was added by hand is lost)
+```
+
+`init` changed nothing. Add the line it names to `scopes:`, or leave it out on purpose. `--force` replaces the whole file, your overrides and exceptions included.
+
+### A stack that is not defined
+
+```text
+fleetlint: .fleetlint.yaml: stack "terraform" is not defined (catalog v0.8.0 has: cpp, dotnet, flutter, go, hugo, java, kotlin, node, php, python, ruby, rust)
+```
+
+The name is misspelt, or this fleetlint is older than the stack: Terraform, Helm, Ansible, Swift and Elixir came with fleetlint 0.12. Update it where the message appears, which is often a hook or a CI job with an older pin than your machine.
+
 ## Catalogs
 
 ### A rule without `severity`, `kind` or texts
