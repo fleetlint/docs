@@ -78,7 +78,9 @@ fleetlint hierarchy                   # the catalogs of the run in the order the
 fleetlint init
 ```
 
-writes a `.fleetlint.yaml` that extends the `recommended` preset and lists what was detected and is checked: the stacks of the root and of each workspace member under `scopes:`, and what the release publishes under `facts.artifacts`, with the workflows that publish it. On GitHub, Gitea or GitLab it asks the forge once whether the repository is public and records the answer, because some rules apply to public repositories only; a private repository needs a token for that, see [pull requests and forges](#pull-requests-and-forges). The lists replace detection, so the file says what fleetlint goes by; `fleetlint check` notes when detection finds a stack or an artifact the file does not list, so you can add it or leave it out knowingly. The task runner, the container and the other facts are detected again on every run.
+writes a `.fleetlint.yaml` that extends the `recommended` preset and states what was detected and is checked: the tier, the visibility and the container when known, the stacks of the root and of each subproject under `scopes:`, and what the release publishes under `facts.artifacts`, with the workflows that publish it. On GitHub, Gitea or GitLab it asks the forge once whether the repository is public, because some rules apply to public repositories only; a private repository needs a token for that, see [pull requests and forges](#pull-requests-and-forges). `fleetlint facts` shows everything detected, the forge and the layout included.
+
+The lists replace detection. `fleetlint check` notes a stack, an artifact or a subproject the file does not list, so you can add it or leave it out knowingly. `init` can be run again at any time: it leaves a file that lists everything detected as it is, and otherwise names what is missing and exits 2 without changing the file. `--force` writes the file anew; what you added by hand is lost.
 
 Without configuration the tier is inferred:
 
