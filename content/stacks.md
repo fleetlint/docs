@@ -112,6 +112,7 @@ Detected by every Gradle build (`build.gradle.kts`, `build.gradle`, `settings.gr
 - **Audit:** `osv-scanner` against the Gradle lockfiles, Gradle dependency analysis plugin (unused deps), `gitleaks`.
 - **Licenses:** the `app.cash.licensee` Gradle plugin, the jk1 dependency-license-report plugin (`checkLicense` with an `allowedLicensesFile`) or license-maven-plugin, each with an allowlist.
 - **Slop guards:** detekt `ForbiddenComment` (TODO/FIXME without an issue reference), `UnusedPrivateMember`, `UnusedParameter`; PMD CPD or `jscpd` for duplication; Pitest (gradle-pitest-plugin) for mutation testing.
+- **Task runner:** the Gradle build is its own (`./gradlew check`), so `fix --apply` writes no Makefile. In a repository with another task runner, its targets call the wrapper of the nested build; the `cover` target is yours to fill in, since it depends on the plugin (Kover or JaCoCo).
 - **Benchmarks:** `kotlinx-benchmark` (JMH) on JVM; Jetpack Macrobenchmark for startup and scrolling on Android, plus Baseline Profiles.
 - **API compatibility (libraries):** binary-compatibility-validator (`apiDump` / `apiCheck`) with the API file committed.
 - **UI (Android):** Compose UI tests with accessibility checks enabled; Roborazzi or Paparazzi screenshot tests; Android Lint `HardcodedText` and missing-translation checks as errors.
@@ -151,6 +152,7 @@ Detected by `pom.xml`, or by a `build.gradle` or `build.gradle.kts` that names t
 - **Audit:** OWASP `dependency-check-maven` or `osv-scanner` on the dependency tree; `maven-dependency-plugin` `analyze` with `failOnWarning`, or the Gradle dependency-analysis plugin's `buildHealth` (unused dependencies); `gitleaks`.
 - **Licenses:** `license-maven-plugin` with `failOnBlacklist` (or `failOnNotWhitelisted`), for Gradle the `app.cash.licensee` plugin or the jk1 dependency-license-report plugin (`checkLicense` with an `allowedLicensesFile`), or `osv-scanner --licenses=<allowlist>`.
 - **Slop guards:** Checkstyle `TodoComment` requiring an issue reference, `SuppressWarnings` forbidden without a reason filter; PMD CPD for duplication; Pitest for mutation testing.
+- **Task runner:** for a Maven build `fix --apply` writes working recipes, without a change to pom.xml: Checkstyle and JaCoCo run by their coordinates, and so does google-java-format where the build has no Spotless. A Gradle build is its own task runner.
 - **API compatibility (libraries):** `japicmp-maven-plugin` or Revapi against the previous release.
 - **Reproducible builds:** Maven `project.build.outputTimestamp`; Gradle `preserveFileTimestamps = false` and `reproducibleFileOrder = true` (the default from Gradle 9).
 - **Checked by:** the `java` column of the [capability matrix](rules/capabilities.md).
@@ -168,6 +170,7 @@ Detected by `global.json`, `Directory.Build.props`, a `.sln`/`.slnx` or a `.cspr
 - **Audit:** `dotnet list package --vulnerable --include-transitive` failing on findings; `gitleaks`.
 - **Licenses:** `dotnet-project-licenses` or `nuget-license` with an allowlist.
 - **Slop guards:** analyzers IDE0005 (unused usings), CA1848/CA2254 (logging), a `TODO` check via `.editorconfig` `dotnet_diagnostic.S1135`; `jscpd` for duplication; Stryker.NET for mutation testing.
+- **Subprojects:** the projects under a solution (`.sln`, `.slnx`) at the root are parts of it. Without a solution, each directory with a `.csproj` or `.fsproj` is a subproject.
 - **API compatibility (libraries):** `Microsoft.DotNet.ApiCompat` (`EnablePackageValidation` with a baseline version).
 - **Reproducible builds:** `ContinuousIntegrationBuild` true for CI builds; deterministic compilation is the SDK default.
 - **Checked by:** the `dotnet` column of the [capability matrix](rules/capabilities.md).
@@ -185,6 +188,7 @@ Detected by `CMakeLists.txt`, `meson.build`, a Conan file or `vcpkg.json`.
 - **Audit:** `conan audit scan` or `osv-scanner` on the lockfile; `cppcheck` as a second analyzer; `gitleaks`.
 - **Licenses:** ScanCode (`scancode --license`) or another stack-neutral checker; a script over `conan graph info --format=json` or vcpkg's license fields is declared with `accept:`.
 - **Slop guards:** `readability-function-cognitive-complexity`, `readability-function-size`; `jscpd` for duplication; Mull for mutation testing.
+- **Task runner:** for a CMake build `fix --apply` writes working recipes. Meson, Conan and vcpkg builds without a `CMakeLists.txt` keep the TODOs.
 - **API compatibility (libraries):** `abi-compliance-checker` or `abidiff` against the previous release.
 - **Checked by:** the `cpp` column of the [capability matrix](rules/capabilities.md).
 

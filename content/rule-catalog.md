@@ -135,6 +135,8 @@ The CI rules read GitHub, Gitea and Forgejo Actions workflows and `.gitlab-ci.ym
 | `ci/sast` | info | 1 | recommended | capability | a SAST tool runs: CodeQL, Semgrep or Opengrep, GitLab SAST, SonarQube; for Ruby also Brakeman, for PHP Psalm's taint analysis |
 | `ci/job-timeouts` | info | all | recommended | expr | every job sets a timeout (`timeout-minutes`; GitLab `timeout:`); one finding per job |
 | `ci/concurrency-cancel` | info | all | recommended | expr | pull-request pipelines cancel superseded runs (`concurrency` with `cancel-in-progress`; GitLab `interruptible`) |
+| `ci/check-once` | info | all | recommended | expr | GitHub, Gitea, Forgejo: at most one workflow runs the whole `check` on a pull request, and at most one on a push to the default branch |
+| `ci/tests-once` | info | all | recommended | expr | a workflow next to the one running `check` does not call the test runner or linter itself on the same pull request; matrix, service, fuzz, benchmark and integration jobs are not counted |
 
 ## release: producing artifacts
 
@@ -191,10 +193,10 @@ Catalog and rationale: [slop.md](slop.md). `slop/conflict-markers` is in `fleetl
 
 | | Count |
 |---|---|
-| rules | 106 |
+| rules | 108 |
 | of which capabilities | 22 |
 | of which keyed by artifact | 5 |
-| implementations per stack (and `any`) | 170 |
+| implementations per stack (and `any`) | 238 |
 | implementations per artifact kind | 65 |
 
 ## Templates are not rules

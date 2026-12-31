@@ -11,7 +11,7 @@ description: "Git hooks, CI, pull-request comments, coding agents and editors."
 ```yaml
 repos:
   - repo: https://github.com/fleetlint/fleetlint
-    rev: v0.11.1
+    rev: v0.12.0
     hooks:
       - id: fleetlint
 ```
@@ -37,7 +37,7 @@ Either hook fetches remote catalogs like any run, and fails with exit 2 when one
 ## GitHub Actions and Gitea Actions
 
 ```yaml
-- uses: fleetlint/action@v0.2.0   # or its commit SHA
+- uses: fleetlint/action@v0.3.0   # or its commit SHA
   with:
     fail-on: warning
     sarif-file: fleetlint.sarif
@@ -47,9 +47,9 @@ Either hook fetches remote catalogs like any run, and fails with exit 2 when one
     sarif_file: fleetlint.sarif
 ```
 
-[fleetlint/action](https://github.com/fleetlint/action) installs the release binary (checked against `checksums.txt`, and against its cosign signature when `cosign` is on PATH), annotates every finding on its file and line, writes the report into the job summary and fails the step at `fail-on`. No Go toolchain needed. Without `version` it installs the fleetlint release the action version was cut with: v0.2.0 installs fleetlint v0.11.0, v0.1.0 installed v0.9.0. Set `version` to the release you run locally (see [Versions](#versions)).
+[fleetlint/action](https://github.com/fleetlint/action) installs the release binary (checked against `checksums.txt`, and against its cosign signature when `cosign` is on PATH), annotates every finding on its file and line, writes the report into the job summary and fails the step at `fail-on`. No Go toolchain needed. Without `version` it installs the fleetlint release the action version was cut with: v0.3.0 installs fleetlint v0.12.0, v0.2.0 installed v0.11.0. Set `version` to the release you run locally (see [Versions](#versions)).
 
-Gitea and Forgejo run it by its full URL, `uses: https://github.com/fleetlint/action@v0.2.0` (Forgejo resolves a short `uses:` against its own actions instance), on a runner with `bash`, `curl` and `tar`. The report goes into the job summary, which Forgejo shows from v17 with runner v13.2; annotations are off by default there (`annotations: auto`), since neither forge shows them, and there is no code scanning to upload SARIF to. Tested on Forgejo 17 with runner 13.2; Gitea runs the same steps but is not tested.
+Gitea and Forgejo run it by its full URL, `uses: https://github.com/fleetlint/action@v0.3.0` (Forgejo resolves a short `uses:` against its own actions instance), on a runner with `bash`, `curl` and `tar`. The report goes into the job summary, which Forgejo shows from v17 with runner v13.2; annotations are off by default there (`annotations: auto`), since neither forge shows them, and there is no code scanning to upload SARIF to. Tested on Forgejo 17 with runner 13.2; Gitea runs the same steps but is not tested.
 
 Every run checks. With `pr: true`, a run of the default branch also proposes changes on the repository it runs in, with the run's token:
 
@@ -62,7 +62,7 @@ Pull request runs and other branches only check, so one workflow serves both. Th
 
 | Input | Default | Meaning |
 |---|---|---|
-| `version` | the release the action version was cut with (v0.2.0: `v0.11.0`) | the fleetlint release to install, such as `v0.11.1`, or `latest`; `pr` needs v0.9.0 or newer |
+| `version` | the release the action version was cut with (v0.3.0: `v0.12.0`) | the fleetlint release to install, such as `v0.12.0`, or `latest`; `pr` needs v0.9.0 or newer |
 | `fail-on` | `error` | the lowest severity that fails the step: `error`, `warning`, `info` or `never` |
 | `path` | `.` | the directory to check, relative to the workspace; a subproject's directory checks that subproject only, with the configuration at the repository's root |
 | `annotations` | `auto` | annotate every finding on the run and, on pull requests, on the changed files: `true`, `false`, or `auto` (on GitHub only) |
@@ -80,13 +80,13 @@ The [fleetlint component](https://github.com/fleetlint/gitlab-components) for th
 
 ```yaml
 include:
-  - component: gitlab.com/fleetlint/components/fleetlint@0.2.0
+  - component: gitlab.com/fleetlint/components/fleetlint@0.3.0
     inputs:
       fail-on: warning
       pr: true
 ```
 
-- Without `version`, a component version installs the fleetlint release it was cut with (0.2.0: fleetlint v0.11.0; 0.1.0: v0.9.0), with that release's install script, and requires the cosign signature of its checksums.
+- Without `version`, a component version installs the fleetlint release it was cut with (0.3.0: fleetlint v0.12.0; 0.2.0: v0.11.0), with that release's install script, and requires the cosign signature of its checksums.
 - Every run reports the findings in the merge request's Code Quality widget, keeps `fleetlint.json` as an artifact and fails at `fail-on`.
 - With `pr: true`, a pipeline of the default branch also opens or updates a merge request, as the action does: the onboarding configuration when the project has none (not gated), else the mechanical fixes. Other branches and merge request pipelines only check; a pipeline schedule keeps the fixes current between pushes.
 - The job token cannot push or open merge requests, so `pr: true` needs `FLEETLINT_TOKEN`: a project access token with the `api` and `write_repository` scopes and the Developer role, as a masked CI/CD variable.
@@ -95,7 +95,7 @@ include:
 
 | Input | Default | Meaning |
 |---|---|---|
-| `version` | the release the component version was cut with (0.2.0: `v0.11.0`) | the fleetlint release to install, as `vX.Y.Z`; `pr` needs v0.9.0 or newer |
+| `version` | the release the component version was cut with (0.3.0: `v0.12.0`) | the fleetlint release to install, as `vX.Y.Z`; `pr` needs v0.9.0 or newer |
 | `fail-on` | `error` | the lowest severity that fails the job: `error`, `warning`, `info` or `never`; a project being onboarded is not gated |
 | `pr` | `false` | on pipelines of the default branch, open or update the onboarding or fixes merge request |
 | `path` | `.` | the directory to check, relative to the project; a subproject's directory checks that subproject only |
@@ -108,7 +108,7 @@ A component can only be included from the instance it is published on. On a self
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/fleetlint/gitlab-components/0.2.0/templates/fleetlint.yml
+  - remote: https://raw.githubusercontent.com/fleetlint/gitlab-components/0.3.0/templates/fleetlint.yml
     inputs:
       fail-on: warning
 ```
@@ -121,8 +121,10 @@ The packages (Homebrew, Scoop, Nix, the Linux packages, the image, `install.sh`)
 
 | Integration | Installs by default | `pr` needs |
 |---|---|---|
+| action v0.3.0 | fleetlint v0.12.0 | fleetlint 0.9.0 |
 | action v0.2.0 | fleetlint v0.11.0 | fleetlint 0.9.0 |
 | action v0.1.0 | fleetlint v0.9.0 | fleetlint 0.9.0 |
+| GitLab component 0.3.0 | fleetlint v0.12.0 | fleetlint 0.9.0 |
 | GitLab component 0.2.0 | fleetlint v0.11.0 | fleetlint 0.9.0 |
 | GitLab component 0.1.0 | fleetlint v0.9.0 | fleetlint 0.9.0 |
 
@@ -195,7 +197,7 @@ On Gitea and Forgejo, post the same file through the API's issue comments endpoi
 ## Editors
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/fleetlint/fleetlint/v0.11.1/internal/config/schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fleetlint/fleetlint/v0.12.0/internal/config/schema.json
 version: 1
 ```
 
@@ -203,8 +205,8 @@ The first line gives completion and validation in editors with the YAML language
 
 | File | Schema |
 |---|---|
-| `.fleetlint.yaml` | `https://raw.githubusercontent.com/fleetlint/fleetlint/v0.11.1/internal/config/schema.json` |
-| a catalog | `https://raw.githubusercontent.com/fleetlint/fleetlint/v0.11.1/internal/catalog/catalog.schema.json` |
-| a sources file | `https://raw.githubusercontent.com/fleetlint/fleetlint/v0.11.1/internal/catalog/sources.schema.json` |
+| `.fleetlint.yaml` | `https://raw.githubusercontent.com/fleetlint/fleetlint/v0.12.0/internal/config/schema.json` |
+| a catalog | `https://raw.githubusercontent.com/fleetlint/fleetlint/v0.12.0/internal/catalog/catalog.schema.json` |
+| a sources file | `https://raw.githubusercontent.com/fleetlint/fleetlint/v0.12.0/internal/catalog/sources.schema.json` |
 
 `fleetlint schema` prints the first; `fleetlint schema catalog` and `fleetlint schema sources` print the others.
