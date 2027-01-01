@@ -6,6 +6,7 @@ facts:
   tier: 2
   visibility: public
   container: none
+scopes: [] # config/_default and config/production are settings of this one site
 overrides:
   quality/coverage-threshold:
     enabled: false
