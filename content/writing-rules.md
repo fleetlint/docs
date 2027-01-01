@@ -62,7 +62,7 @@ EOF
 ```yaml
 apiVersion: fleetlint.org/v1
 kind: Catalog
-metadata: {name: acme, version: 0.1.0, engine: 7}
+metadata: {name: acme, version: 0.1.0, engine: 8}
 rules:
   - id: acme/runbook
     title: The service has a runbook
@@ -89,7 +89,7 @@ catalogs in the order they applied (a later one adjusts an earlier one within it
 1  ./acme.yaml      acme   acme@0.1.0             file in the repository  -          1 rule
 2  .fleetlint.yaml  repo   .fleetlint.yaml@local  file in the repository  -          nothing
 
-fleetlint v0.12.0, catalog v0.9.0
+fleetlint v0.13.1, catalog v0.10.0
 ```
 
 With it, the rule passes and `check` exits 0; `-v` lists passing rules too. The file need not be committed.
@@ -146,12 +146,12 @@ A rule that does not load stops the run before any rule is checked, with exit 2 
 | `locate: … undeclared reference to 'docs'` | `locate: docs/RUNBOOK.md` is CEL; a fixed path needs inner quotes: `'"docs/RUNBOOK.md"'` |
 | `expr: … undeclared reference to 'fiel' (did you mean 'file'?)` | a typo in an expression; every expression is type-checked when the configuration loads |
 | `expr: … result must be bool, got string` | `expr`, `when` and satisfiers must yield a bool |
-| `catalog ./acme.yaml builds on catalog v0.8.0; this run uses the built-in catalog (v0.9.0)` | `metadata.catalog` names another version than the run uses: pin it in `.fleetlint.yaml` or the sources file, or update the catalog |
+| `catalog ./acme.yaml builds on catalog v0.8.0; this run uses the built-in catalog (v0.10.0)` | `metadata.catalog` names another version than the run uses: pin it in `.fleetlint.yaml` or the sources file, or update the catalog |
 | `include "org" must be a preset, an https URL or a git reference` | a remote catalog includes others by pinned reference; sources-file names work in `extends` only |
 | `… set a severity floor of warning; off is below every floor` | a rule with a floor cannot be disabled |
 | `rule <id>: a capability belongs in a catalog's rules/ library` | `kind: capability` in a rules list |
 | ``rules: a `use: <id>` entry selects a library rule and takes no other keys`` | adjust a selected rule under `overrides:` |
-| `catalog <name> <version> needs engine level 9 and this fleetlint has 7` | the catalog is newer than the binary: upgrade fleetlint |
+| `catalog <name> <version> needs engine level 9 and this fleetlint has 8` | the catalog is newer than the binary: upgrade fleetlint |
 
 A git catalog pinned to a tag loads, but its `rules/` and `templates/` do not: the run warns on stderr that they are ignored and to pin a full commit SHA.
 
@@ -165,9 +165,9 @@ kind: Catalog
 metadata:
   name: acme-standards
   version: 1.2.0
-  engine: 7                           # the engine level the catalog is written for
+  engine: 8                           # the engine level the catalog is written for
   label: org                          # who owns it; reports attribute by it (default: the sources-file name, else the name)
-  catalog: { version: v0.9.0 }        # the fleetlint catalog includes and `use:` come from; a remote catalog that uses either must state it
+  catalog: { version: v0.10.0 }       # the fleetlint catalog includes and `use:` come from; a remote catalog that uses either must state it
   includes: [fleetlint:minimal]       # optional; loaded first
 rules:
   - use: release/*                    # select library rules: an id, or a family with /*
@@ -607,7 +607,7 @@ Rules for fleetlint/catalog go further than a catalog of your own: every preset 
 A catalog states the engine level it was written for:
 
 ```yaml
-metadata: {name: acme-baseline, version: 1.0.0, engine: 7}
+metadata: {name: acme-baseline, version: 1.0.0, engine: 8}
 ```
 
 The level counts the changes to what rules can rely on (facts, functions, fix actions) that an older catalog or an older fleetlint would not survive. A binary runs a range of levels; fleetlint 0.8 to 0.12 run 1 to 7, 0.13 runs 1 to 8. A catalog outside that range is refused when it is loaded, with one message that says whether to upgrade fleetlint or choose another catalog version, instead of its rules failing one by one. A catalog that states no level is loaded as it is. The level is read before the rest of the document, so a catalog that uses a key this fleetlint does not know is refused with that message, not with a parse error.
@@ -623,4 +623,4 @@ The level counts the changes to what rules can rely on (facts, functions, fix ac
 | 7 | 0.8.0 | published artifacts as named instances (`instances:`, `artifact` in implementations, `facts.artifacts` entries with a name, `find` and `findall`) and `locate:` on rules. `combine:` left the format: `combine: any` let one passing implementation carry the others, and a catalog written for an earlier level still runs with it. `artifact_workflows(kind)`, which read every workflow of the kind even inside an implementation meant to check one artifact, is refused in a catalog written for level 7. |
 | 8 | 0.13.0 | stacks say more about themselves: `not_in` and `unless_root` on their markers (when a file in a subdirectory makes no subproject), `source`, `infrastructure`, `release`, `post_update_options` and `lockfile_notes`. fleetlint had this knowledge built in for some stacks; a catalog written for an earlier level still gets it. |
 
-The presets carry no `metadata.version`: they take the version of the catalog release they ship in (its tag, or the commit for an untagged build), so a report names `fleetlint-recommended@v0.9.0`. Every other catalog states its version.
+The presets carry no `metadata.version`: they take the version of the catalog release they ship in (its tag, or the commit for an untagged build), so a report names `fleetlint-recommended@v0.10.0`. Every other catalog states its version.
