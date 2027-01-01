@@ -7,6 +7,7 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ### Added
 
+- Writing rules: `not_in` and `unless_root` on a stack's markers, and engine level 8.
 - Recipes: complete configurations for a small repository, an existing codebase, a monorepo with folders owned by teams, an open-source library, a documentation repository, infrastructure next to an application and a company, with good practice.
 - Stack profiles for Swift, Elixir, Terraform and OpenTofu, Helm and Ansible.
 - Getting started opens with three ways to start: a new repository, an existing one, only the essentials.

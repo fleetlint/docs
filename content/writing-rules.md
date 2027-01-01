@@ -538,7 +538,21 @@ run_image: "mcr.microsoft.com/devcontainers/java:21"     # where targets run wit
 lockfile_maintenance: true                               # Renovate refreshes the lockfile
 ```
 
-A marker is a `file` at the directory's root or a `glob` matching a project file at most two directories down (outside examples, fixtures, dependencies and build output). `contains` and `lacks` are regular expressions the file's text must or must not match, `with` lists paths that must exist as well, and `unless_stack` drops the marker when that stack was detected by its own markers. A new stack is a change to fleetlint/catalog (or a fork of it): its definition, then implementations of the capabilities it should meet. Other catalogs use the stacks of the catalog version they build on and cannot add their own. `stacks:` in `.fleetlint.yaml` and on rules must name a defined stack.
+A marker is a `file` at the directory's root or a `glob` matching a project file at most two directories down (outside examples, fixtures, dependencies and build output). `contains` and `lacks` are regular expressions the file's text must or must not match, `with` lists paths that must exist as well, and `unless_stack` drops the marker when that stack was detected by its own markers.
+
+A marker found in a subdirectory makes that directory a subproject, except when the marker says otherwise (engine level 8):
+
+```yaml
+detect:
+  - {file: hugo.toml, not_in: ["config/*"]}                                # config/production/ holds settings of the site above
+  - {glob: "*.csproj", unless_root: [{glob: "*.sln"}, {glob: "*.slnx"}]}   # the solution at the root builds it
+  - {file: CMakeLists.txt, unless_root: [{file: CMakeLists.txt, contains: '(?m)^\s*add_subdirectory\s*\('}]}
+```
+
+- `not_in` lists globs for directories, relative to the repository's root, in which the file does not count at all.
+- `unless_root` lists files directly in the root, by `file` or `glob` and optionally `contains`. When one is there, the marker makes no subproject; it still detects the stack.
+
+A new stack is a change to fleetlint/catalog (or a fork of it): its definition, then implementations of the capabilities it should meet. Other catalogs use the stacks of the catalog version they build on and cannot add their own. `stacks:` in `.fleetlint.yaml` and on rules must name a defined stack.
 
 ## Command rules
 
@@ -585,7 +599,7 @@ A catalog states the engine level it was written for:
 metadata: {name: acme-baseline, version: 1.0.0, engine: 7}
 ```
 
-The level counts the changes to what rules can rely on (facts, functions, fix actions) that an older catalog or an older fleetlint would not survive. A binary runs a range of levels; fleetlint 0.10 runs 1 to 7. A catalog outside that range is refused when it is loaded, with one message that says whether to upgrade fleetlint or choose another catalog version, instead of its rules failing one by one. A catalog that states no level is loaded as it is. The level is read before the rest of the document, so a catalog that uses a key this fleetlint does not know is refused with that message, not with a parse error.
+The level counts the changes to what rules can rely on (facts, functions, fix actions) that an older catalog or an older fleetlint would not survive. A binary runs a range of levels; fleetlint 0.8 to 0.12 run 1 to 7, 0.13 runs 1 to 8. A catalog outside that range is refused when it is loaded, with one message that says whether to upgrade fleetlint or choose another catalog version, instead of its rules failing one by one. A catalog that states no level is loaded as it is. The level is read before the rest of the document, so a catalog that uses a key this fleetlint does not know is refused with that message, not with a parse error.
 
 | Level | fleetlint | Added or changed |
 |---|---|---|
@@ -596,5 +610,6 @@ The level counts the changes to what rules can rely on (facts, functions, fix ac
 | 5 | 0.6.0 | artifacts as catalog data, capabilities keyed by artifact (`by: artifact`), `repo.artifacts`, `artifact_workflows()` and `metadata.label`. Catalogs written for an earlier level ship no `artifacts/`; their release capabilities stay keyed by stack. |
 | 6 | 0.7.0 | `refs` entries as `{url, kind, section}` |
 | 7 | 0.8.0 | published artifacts as named instances (`instances:`, `artifact` in implementations, `facts.artifacts` entries with a name, `find` and `findall`) and `locate:` on rules. `combine:` left the format: `combine: any` let one passing implementation carry the others, and a catalog written for an earlier level still runs with it. `artifact_workflows(kind)`, which read every workflow of the kind even inside an implementation meant to check one artifact, is refused in a catalog written for level 7. |
+| 8 | 0.13.0 | `not_in` and `unless_root` on the markers of a stack: when a file in a subdirectory makes no subproject. fleetlint had the rules for .NET solutions and CMake built in; a catalog written for an earlier level still gets them. |
 
 The presets carry no `metadata.version`: they take the version of the catalog release they ship in (its tag, or the commit for an untagged build), so a report names `fleetlint-recommended@v0.9.0`. Every other catalog states its version.
