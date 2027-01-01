@@ -7,6 +7,7 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ### Added
 
+- The docs of v0.13: engine level 8, catalog v0.10.0, action v0.4.0 and GitLab component 0.4.0.
 - Writing rules: engine level 8 and its stack keys: `not_in` and `unless_root` on markers, `source`, `infrastructure`, `release`, `post_update_options`, `lockfile_notes`.
 - Recipes: complete configurations for a small repository, an existing codebase, a monorepo with folders owned by teams, an open-source library, a documentation repository, infrastructure next to an application and a company, with good practice.
 - Stack profiles for Swift, Elixir, Terraform and OpenTofu, Helm and Ansible.
